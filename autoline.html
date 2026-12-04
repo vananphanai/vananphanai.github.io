@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoLine Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a recruiter-facing applied-AI case study, measured and honest about limits
+   IDEA an engineering datasheet for a vision pipeline: title strip, measured results table, one pipeline diagram
+   PICTURE the labelling pipeline as one route with human gates and a sealed gold set beside it
+   COLOUR white ground, cobalt title strip, black ink, pale cobalt zones, amber for human decisions, green for model steps
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT strip with title + 4 measured figures; full-width pipeline; results table; two-column panels, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mute:light-dark(#4a5065,#a3aac0);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dbef,#262e4a);--co:#1240e0;--co2:light-dark(#1240e0,#7d97ff);--amb:light-dark(#b45f00,#ffb347);--ai:light-dark(#0a7d5a,#4fd1a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--co);color:#fff}
+.strip .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.strip h1{font-size:clamp(32px,4.4vw,50px);text-wrap:balance}
+.strip p{margin:12px 0 0;max-width:60ch;color:#dfe6ff}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.25)}
+.figs div{background:var(--co);padding:14px 16px}
+.figs b{display:block;font:600 clamp(26px,3vw,34px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.figs span{font-size:13px;color:#dfe6ff}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:500 14px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:8px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.panel{background:var(--zone);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.panel p{margin:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+.num th:not(:first-child),.num td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num td:first-child{font-weight:600}
+.num tr.k td{font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:4px 0 14px}
+.spec div{background:var(--bg);padding:12px 14px}
+.spec b{display:block;font:600 26px/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.spec span{font-size:13px;color:var(--mute)}
+ul{margin:8px 0 0;padding-left:20px}
+li{margin:5px 0}
+.conf{border-left:4px solid var(--amb);padding:14px 18px;background:var(--zone)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tags span{border:1px solid var(--line);border-radius:4px;padding:3px 9px;font-size:14px;white-space:nowrap}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:900px){.strip .wrap,.two{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+
+<header class="band strip">
+  <div class="wrap">
+    <div>
+      <h1>AutoLine: semi-automatic defect labelling for power-cable inspection images</h1>
+      <p>An industrial computer-vision pipeline that proposes defect boxes on cable inspection images, so human reviewers confirm labels instead of drawing every one from scratch. Built with an industry partner; results below are measured on real inspection data.</p>
+    </div>
+    <div class="figs" aria-label="Key measured figures">
+      <div><b>0.78</b><span>box recall, selection set (IoU 0.5)</span></div>
+      <div><b>0.56</b><span>box recall, sealed gold set</span></div>
+      <div><b>0.784</b><span>ROC-AUC of the machine score</span></div>
+      <div><b>115</b><span>logged experiments</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="flow">
+  <div class="wrap">
+    <h2 id="flow">Models propose, people decide, and the gold set is never used for training</h2>
+    <div class="fig" id="route" role="img" aria-label="Pipeline: images, cable strip detection, cold start with GPT zero-shot proposals, human review, Stage 1 RF-DETR detector with DINOv2 classifier and SAM masks, machine score and zone rules, top 10 boxes, human acceptance, Stage 2 retraining. A sealed gold set only scores the result."><svg id="rs"></svg></div>
+    <div class="legend"><span><i style="background:var(--ai)"></i>Model step</span><span><i style="background:var(--amb)"></i>Human decision</span><span><i style="background:var(--co2)"></i>Sealed gold set: scores only, never trains or selects</span></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" aria-labelledby="why">
+  <div class="wrap cols">
+    <div class="panel"><h3 id="why">Problem</h3><p>Inspection video of high-voltage cable produces thousands of frames. Labelling defects (scratches, abrasion, deposits) by hand is slow and inconsistent, and a new cable type arrives with very few labelled examples.</p></div>
+    <div class="panel"><h3>Approach</h3><p>Start cold with zero-shot proposals from a vision-language model, let reviewers correct them, then train a detector on confirmed labels only. Each round, the model pre-labels the next batch and people review instead of draw.</p></div>
+    <div class="panel"><h3>Status</h3><p>Phase 1 delivered as a working web demo with detection API and a trial-training button. Phase 2 focuses on cutting false boxes. Results so far are run on real data but not yet independently evaluated.</p></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--zone)" aria-labelledby="res">
+  <div class="wrap">
+    <h2 id="res">Baseline results: the model finds most defects but still over-reports</h2>
+    <div class="scroll"><table class="num">
+      <thead><tr><th>Evaluation set</th><th>Images / videos</th><th>Human boxes</th><th>IoU</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="note">Model v1 (RF-DETR) with frozen configuration CF-V3, 624 images on a local RTX 2060 GPU, 3 Dec 2026. Box matching ignores class. The selection set was used to choose the configuration, so its scores are optimistic; the gold set is the fairer number.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="learn">
+  <div class="wrap two">
+    <div>
+      <h2 id="learn">What the numbers say</h2>
+      <ul>
+        <li><b>High recall, low precision.</b> Recall 0.78 on the selection set and 0.56 on gold, precision about 0.56–0.59. The next gain is in removing false boxes.</li>
+        <li><b>The false-box rate is a configuration artefact.</b> False boxes per accepted frame are 10.03, almost exactly the top-10 display limit: the system always shows 10 boxes, even on clean frames. Fixing it needs a score threshold, not new size rules.</li>
+        <li><b>Misses cluster</b> on large marks, strip edges and one cable type. False boxes cannot be separated from true ones by size, contrast or zone, so new signals are needed.</li>
+        <li>Image-level recall is 0.949 (168 of 177 defective images flagged), and 10.2% of errors fall in the whitelisted zone against a 15% target.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Engineering discipline</h2>
+      <div class="spec">
+        <div><b>115</b><span>experiments, one folder each</span></div>
+        <div><b>79</b><span>written reports</span></div>
+        <div><b>1,650</b><span>test functions, 182 files</span></div>
+        <div><b>2,241</b><span>inspection images</span></div>
+      </div>
+      <ul>
+        <li>Every experiment has a plan, a result and figures; report numbers are regenerated by script from hashed inputs.</li>
+        <li>Leakage guards keep the gold set out of training and model selection.</li>
+        <li>Model configuration is frozen and checked (23 of 23 settings match) before any reported run.</li>
+        <li>Requirements, architecture and decisions are traced in an ISO/IEC 42001-style management system.</li>
+      </ul>
+      <p class="note">Test functions counted in the code base, not re-run for this page.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" aria-labelledby="stack">
+  <div class="wrap two">
+    <div>
+      <h2 id="stack">Stack</h2>
+      <div class="tags"><span>Python</span><span>PyTorch</span><span>RF-DETR</span><span>DINOv2</span><span>SAM 3</span><span>GPT (vision)</span><span>FastAPI</span><span>Jupyter</span><span>pytest</span></div>
+      <h3 style="margin-top:22px">My role</h3>
+      <p style="margin:0">Concept to working demo: problem framing, model research and experiments, evaluation protocol, backend and web front end, detection API and deployment of the demo. AI coding assistants were used under human review and test gates.</p>
+    </div>
+    <div class="conf">
+      <h3>Confidentiality</h3>
+      <p style="margin:0">Developed with an industry partner. Partner identity, inspection images and source code are not published. Figures come from internal evaluation reports. A live walkthrough can be arranged on request.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Andy Phan, Applied AI Engineer. Case study prepared December 2026.</div></footer>
+
+<script>
+{
+const rows=[
+ ["Selection set","152 / 7","1,152","0.3","0.617","0.815","0.703",0],
+ ["","","","0.5","0.590","0.780","0.672",1],
+ ["Sealed gold set","96 / 11","972","0.3","0.609","0.608","0.609",0],
+ ["","","","0.5","0.561","0.560","0.560",1]];
+document.getElementById('rows').innerHTML=rows.map(r=>'<tr'+(r[7]?' class="k"':'')+'>'+r.slice(0,7).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+
+const st=[["Images",""],["Cable strip",'a'],["Cold start: GPT proposals",'a'],["Human review",'h'],["Stage 1: RF-DETR + DINOv2 + SAM",'a'],["Machine score + zone rules",'a'],["Top 10 boxes",""],["Human acceptance",'h'],["Stage 2 retrain",'a']];
+const s=document.getElementById('rs');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const v=W<720,n=st.length;let o='';
+  const fill=p=>p[1]=="a"?"var(--ai)":p[1]=="h"?"var(--amb)":"var(--bg)";
+  if(!v){
+    const m=60,y=H*0.42,dx=(W-2*m)/(n-1),gy=H-44;
+    o+=`<line x1="${m}" y1="${y}" x2="${W-m}" y2="${y}" stroke="var(--ink)" stroke-width="3"/>`;
+    st.forEach((p,i)=>{
+      const x=m+i*dx,up=i%2==0,w=p[0].split(' ');
+      const lines=[];let cur='';w.forEach(t=>{if((cur+' '+t).trim().length>14){lines.push(cur.trim());cur=t}else cur+=' '+t});lines.push(cur.trim());
+      o+=`<circle cx="${x}" cy="${y}" r="14" fill="${fill(p)}" stroke="var(--ink)" stroke-width="3"/>`;
+      lines.forEach((t,k)=>{o+=`<text x="${x}" y="${up?y-28-(lines.length-1-k)*17:y+38+k*17}" text-anchor="middle" fill="var(--ink)">${t}</text>`});
+    });
+    const gx=m+7*dx;
+    o+=`<rect x="${gx-90}" y="${gy-16}" width="180" height="32" rx="16" fill="var(--co2)" opacity=".16"/>`;
+    o+=`<text x="${gx}" y="${gy+5}" text-anchor="middle" fill="var(--co2)" style="font-weight:600">Sealed gold set</text>`;
+    o+=`<line x1="${gx}" y1="${gy-18}" x2="${gx}" y2="${y+98}" stroke="var(--co2)" stroke-width="2" stroke-dasharray="4 4"/>`;
+    o+=`<text x="${gx-100}" y="${gy+5}" text-anchor="end" fill="var(--mute)" style="font-size:13px">scores only</text>`;
+  }else{
+    const x=30,t=22,dy=(H-80)/(n-1);
+    o+=`<line x1="${x}" y1="${t}" x2="${x}" y2="${t+(n-1)*dy}" stroke="var(--ink)" stroke-width="3"/>`;
+    st.forEach((p,i)=>{const y=t+i*dy;o+=`<circle cx="${x}" cy="${y}" r="11" fill="${fill(p)}" stroke="var(--ink)" stroke-width="3"/><text x="${x+22}" y="${y+5}" fill="var(--ink)">${p[0]}</text>`});
+    const gy=t+(n-1)*dy+44;
+    o+=`<rect x="${x-14}" y="${gy-15}" width="230" height="30" rx="15" fill="var(--co2)" opacity=".16"/><text x="${x}" y="${gy+5}" fill="var(--co2)" style="font-weight:600">Sealed gold set: scores only</text>`;
+  }
+  s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+const fig=document.getElementById('route');
+const fit=()=>{fig.style.minHeight=window.innerWidth<720?'460px':'340px'};fit();addEventListener('resize',fit);
+}
+</script>
+</body>
+</html>
