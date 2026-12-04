@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVP_ERP Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a recruiter-facing engineering case study, factual and dense
+   IDEA an engineering datasheet for a shipped system: title strip, spec panels, one route diagram
+   PICTURE material route from purchase order to shipped pallet, stations on one line, ledger rail beneath
+   COLOUR white ground, cobalt title strip, black ink, pale cobalt zones, amber for human sign-off
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT strip with title + 4 figures; full-width route diagram; then two-column panels, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mute:light-dark(#4a5065,#a3aac0);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dbef,#262e4a);--co:#1240e0;--co2:light-dark(#1240e0,#7d97ff);--amb:light-dark(#b45f00,#ffb347);--ai:light-dark(#0a7d5a,#4fd1a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--co);color:#fff}
+.strip .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.strip h1{font-size:clamp(32px,4.4vw,50px);text-wrap:balance}
+.strip p{margin:12px 0 0;max-width:60ch;color:#dfe6ff}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.25)}
+.figs div{background:var(--co);padding:14px 16px}
+.figs b{display:block;font:600 clamp(26px,3vw,34px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.figs span{font-size:13px;color:#dfe6ff}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:500 14px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:8px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.panel{background:var(--zone);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.panel p{margin:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td:first-child{font-weight:600;width:22%}
+td:last-child{color:var(--mute);font-size:14px;width:28%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:4px 0 14px}
+.spec div{background:var(--bg);padding:12px 14px}
+.spec b{display:block;font:600 26px/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.spec span{font-size:13px;color:var(--mute)}
+ul{margin:8px 0 0;padding-left:20px}
+li{margin:4px 0}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{position:relative;padding:10px 0 10px 44px;border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 14px "Space Grotesk";background:var(--zone);border:1px solid var(--line)}
+.steps li.h::before{background:var(--amb);color:#fff;border-color:var(--amb)}
+.steps li.a::before{background:var(--ai);color:#fff;border-color:var(--ai)}
+.conf{border-left:4px solid var(--amb);padding:14px 18px;background:var(--zone)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tags span{border:1px solid var(--line);border-radius:4px;padding:3px 9px;font-size:14px;white-space:nowrap}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:900px){.strip .wrap,.two{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;width:auto!important;padding:2px 0}}
+</style>
+</head>
+<body>
+
+<header class="band strip">
+  <div class="wrap">
+    <div>
+      <h1>AVP_ERP: one stock ledger from purchase order to shipped pallet</h1>
+      <p>A manufacturing ERP that I designed and built for a contract packer of automotive fasteners. It replaces six spreadsheet workbooks with one transactional system and AI-assisted document capture.</p>
+    </div>
+    <div class="figs" aria-label="Key figures">
+      <div><b>317 / 317</b><span>automated tests passing</span></div>
+      <div><b>17</b><span>feature specs built</span></div>
+      <div><b>39</b><span>API endpoints, 22 screens</span></div>
+      <div><b>22</b><span>database migrations</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="flow">
+  <div class="wrap">
+    <h2 id="flow">Every quantity moves along one route, and every move is a ledger entry</h2>
+    <div class="fig" id="route" role="img" aria-label="Material route: PO intake, receive, sort, pallet and cartons, wrapping check, quality control, packing slip, ship. All steps post to an append-only stock ledger. AI is used only at PO intake. Manager PIN sign-off at wrapping variance, quality hold release and traveler close."><svg id="rs"></svg></div>
+    <div class="legend"><span><i style="background:var(--ai)"></i>AI draft, person confirms</span><span><i style="background:var(--amb)"></i>Manager PIN sign-off</span><span><i style="background:var(--co2)"></i>Append-only stock ledger</span></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" aria-labelledby="why">
+  <div class="wrap cols">
+    <div class="panel"><h3 id="why">Problem</h3><p>Each step of the packing flow (PO, traveler, finished pallet, wrapping, packing slip, daily report) lived in its own workbook. Quantities were re-typed between them and drifted apart. Nobody could reliably trace a shipped pallet back to its lot, cartons and quality decision.</p></div>
+    <div class="panel"><h3>Approach</h3><p>One PostgreSQL database with transactions and an immutable ledger, modelled on how established ERPs (Odoo, SAP, Oracle) handle stock moves. Screens and printed forms mirror the paper forms operators already use, so the change in daily routine stays small.</p></div>
+    <div class="panel"><h3>Status</h3><p>Delivered to the business and running in parallel with the legacy spreadsheet system during the transition. New features are specified with the business owner, built and reviewed in short cycles.</p></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--zone)" aria-labelledby="caps">
+  <div class="wrap">
+    <h2 id="caps">What the system does today</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Capability</th><th>What it does</th><th>Evidence</th></tr></thead>
+      <tbody id="caprows"></tbody>
+    </table></div>
+    <p class="note">Planned, not built: voice interaction (phase 2) and label printing.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="ai">
+  <div class="wrap two">
+    <div>
+      <h2 id="ai">AI reads the document. A person decides what gets saved.</h2>
+      <ol class="steps">
+        <li>An office user uploads a purchase order or traveler form as a PDF or photo.</li>
+        <li class="a">Google Gemini extracts each row (traveler, part, PO, pot, quantity, lot) into a strict JSON schema.</li>
+        <li class="a">The model must return blank instead of guessing, and it lists the fields it is unsure of. The screen highlights them.</li>
+        <li class="h">The user reviews and corrects the draft, then confirms. Only the confirm endpoint writes to the database.</li>
+      </ol>
+      <p class="note">Barcode scanning is separate and is not AI: scanners type into fields, and the system looks the value up in the database.</p>
+    </div>
+    <div>
+      <h2>Engineering quality</h2>
+      <div class="spec">
+        <div><b>317</b><span>tests, 24 files</span></div>
+        <div><b>0</b><span>lint and type errors</span></div>
+        <div><b>15</b><span>DB triggers</span></div>
+        <div><b>25</b><span>data models</span></div>
+      </div>
+      <ul>
+        <li>Integration tests run against a real PostgreSQL test database, not mocks.</li>
+        <li>The test setup refuses to start unless it points at the test database, so tests cannot touch live data.</li>
+        <li>Ledger and quality history are append-only, enforced by database triggers; corrections are new entries.</li>
+        <li>Quantity and status rules are enforced twice: in code and as database CHECK constraints.</li>
+        <li>Every feature starts as a written, approved specification before any code.</li>
+      </ul>
+      <p class="note">Measured 4 Dec 2026. Browser checks are manual; there are no end-to-end browser tests yet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" aria-labelledby="stack">
+  <div class="wrap two">
+    <div>
+      <h2 id="stack">Stack</h2>
+      <div class="tags"><span>Next.js 16</span><span>React 19</span><span>TypeScript</span><span>PostgreSQL</span><span>Prisma 7</span><span>Google Gemini</span><span>Vitest</span><span>ESLint</span></div>
+      <h3 style="margin-top:22px">My role</h3>
+      <p style="margin:0">Sole developer, from requirements interviews with the business owner through data model, code, tests and migration of historical data. I use AI coding assistants under the same rule the product follows: AI drafts, I review, and automated tests must pass before every commit.</p>
+    </div>
+    <div class="conf">
+      <h3>Confidentiality</h3>
+      <p style="margin:0">Built for a client. The client's name, production records and source code are not published. Figures on this page come from the code base and test runs, not from business data. A walkthrough with synthetic data can be arranged on request.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Andy Phan, Applied AI Engineer. Case study prepared December 2026.</div></footer>
+
+<script>
+{
+const caps=[
+ ["Purchase order capture","Upload a PO as a PDF or image; AI drafts the rows and a person confirms them","Spec FID-002; capture integration tests"],
+ ["Stock ledger","Every quantity change is a dated entry posted through one function in a transaction, with stock by location, lot and pallet","Spec FID-001, FID-019; ledger and stock-flow tests"],
+ ["Shop-floor entry","Sorted quantities per traveler, machine and shift, with defect types and rework returns","Spec FID-003, FID-007; factory-entry tests"],
+ ["Pallets and cartons","Pallet IDs issued on save; each carton label is scanned and checked for duplicates; partial cartons get their own code","Spec FID-020; pallet and QC tests"],
+ ["Wrapping check","Label scans cross-check pallet contents; variances above a manager-set threshold need a manager PIN","Spec FID-020; wrap-variance tests"],
+ ["Quality control and holds","Pass, hold or reject per line; hold register with reasons and partial release by a manager","Spec FID-020; pallet-QC tests"],
+ ["Traveler close-out","Manager closes a traveler; system reconciles declared, received and shipped quantities","Spec FID-018; close-out tests"],
+ ["Packing slips","Draft, confirm and ship from available stock","Spec FID-009; packing tests"],
+ ["Reports and search","PO progress, production, inventory, wrapping variance; CSV export; global search with linked detail pages","Spec FID-004, 008, 012, 015, 017; report and search tests"],
+ ["Access control","Office, Factory and Admin stations with signed session cookies; admin-only actions checked on the server","Spec FID-011; auth tests"],
+ ["Data migration","Scripts to import, audit and reconcile historical spreadsheet data","Spec FID-013; migration tests"]];
+document.getElementById('caprows').innerHTML=caps.map(c=>'<tr>'+c.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+
+const st=[["PO intake","a"],["Receive",""],["Sort",""],["Pallet + cartons",""],["Wrap check","h"],["Quality control","h"],["Packing slip",""],["Ship",""]];
+const s=document.getElementById('rs');
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const v=W<620,n=st.length;let o='';
+  if(!v){
+    const m=60,y=H*0.42,dx=(W-2*m)/(n-1),ly=H-46;
+    o+=`<rect x="${m-30}" y="${ly-14}" width="${W-2*m+60}" height="28" rx="14" fill="var(--co2)" opacity=".16"/>`;
+    o+=`<text x="${W/2}" y="${ly+5}" text-anchor="middle" fill="var(--co2)" style="font-weight:600">Append-only stock ledger: one entry per move, never edited</text>`;
+    o+=`<line x1="${m}" y1="${y}" x2="${W-m}" y2="${y}" stroke="var(--ink)" stroke-width="3"/>`;
+    st.forEach((p,i)=>{
+      const x=m+i*dx,c=p[1]=="a"?"var(--ai)":p[1]=="h"?"var(--amb)":"var(--bg)";
+      o+=`<line x1="${x}" y1="${y+16}" x2="${x}" y2="${ly-16}" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 4"/>`;
+      o+=`<circle cx="${x}" cy="${y}" r="15" fill="${c}" stroke="var(--ink)" stroke-width="3"/>`;
+      const up=i%2==0,words=p[0].split(' ');
+      words.forEach((w,k)=>{o+=`<text x="${x}" y="${up?y-30-(words.length-1-k)*17:y+40+k*17}" text-anchor="middle" fill="var(--ink)">${w}</text>`});
+    });
+    o+=`<text x="${m+3*dx}" y="${H*0.1}" text-anchor="middle" fill="var(--mute)" style="font-size:13px">Pallet ID, carton serials, partial carton codes</text>`;
+  }else{
+    const x=34,t=24,dy=(H-90)/(n-1),lx=W-26;
+    o+=`<rect x="${lx-14}" y="${t-10}" width="28" height="${H-70}" rx="14" fill="var(--co2)" opacity=".16"/>`;
+    o+=`<text transform="translate(${lx+5},${(H-60)/2+t}) rotate(-90)" text-anchor="middle" fill="var(--co2)" style="font-weight:600">Stock ledger</text>`;
+    o+=`<line x1="${x}" y1="${t}" x2="${x}" y2="${t+(n-1)*dy}" stroke="var(--ink)" stroke-width="3"/>`;
+    st.forEach((p,i)=>{
+      const y=t+i*dy,c=p[1]=="a"?"var(--ai)":p[1]=="h"?"var(--amb)":"var(--bg)";
+      o+=`<line x1="${Math.min(x+150,lx-30)}" y1="${y}" x2="${lx-16}" y2="${y}" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 4"/>`;
+      o+=`<circle cx="${x}" cy="${y}" r="12" fill="${c}" stroke="var(--ink)" stroke-width="3"/>`;
+      o+=`<text x="${x+24}" y="${y+5}" fill="var(--ink)">${p[0]}</text>`;
+    });
+  }
+  s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+const fig=document.getElementById('route');
+const fit=()=>{fig.style.minHeight=window.innerWidth<620?'440px':'300px'};fit();addEventListener('resize',fit);
+}
+</script>
+</body>
+</html>
