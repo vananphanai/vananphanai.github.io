@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euka Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a recruiter-facing applied-AI case study, honest about a small evaluation
+   IDEA an engineering datasheet: title strip, one pipeline diagram, measured results
+   PICTURE seven pipeline stages from inbox to four buckets, LLM only at two stages, a human correction loop
+   COLOUR white ground, cobalt title strip, black ink, pale cobalt zones, green for LLM steps, amber for human steps
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT strip with title + 4 figures; full-width pipeline; results; two-column panels, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mute:light-dark(#4a5065,#a3aac0);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dbef,#262e4a);--co:#1240e0;--co2:light-dark(#1240e0,#7d97ff);--amb:light-dark(#b45f00,#ffb347);--ai:light-dark(#0a7d5a,#4fd1a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--co);color:#fff}
+.strip .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.strip h1{font-size:clamp(32px,4.4vw,50px);text-wrap:balance}
+.strip p{margin:12px 0 0;max-width:60ch;color:#dfe6ff}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.25)}
+.figs div{background:var(--co);padding:14px 16px}
+.figs b{display:block;font:600 clamp(26px,3vw,34px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.figs span{font-size:13px;color:#dfe6ff}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.fig{position:relative;min-height:330px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:500 14px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:8px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.panel{background:var(--zone);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.panel p{margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:4px 0 14px}
+.spec div{background:var(--bg);padding:12px 14px}
+.spec b{display:block;font:600 26px/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.spec span{font-size:13px;color:var(--mute)}
+ul{margin:8px 0 0;padding-left:20px}
+li{margin:5px 0}
+.conf{border-left:4px solid var(--amb);padding:14px 18px;background:var(--zone)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tags span{border:1px solid var(--line);border-radius:4px;padding:3px 9px;font-size:14px;white-space:nowrap}
+.rule{font:600 17px/1.4 "Space Grotesk",sans-serif;border:1px solid var(--line);background:var(--bg);padding:14px 16px;border-radius:6px;margin-top:12px}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:900px){.strip .wrap,.two{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="band strip">
+  <div class="wrap">
+    <div>
+      <h1>Euka: email triage for the messages Gmail can't sort</h1>
+      <p>A Gmail classifier for "gray email": legitimate mail from real organisations whose importance depends on the reader. A seven-stage pipeline uses cheap signals first and calls a language model only where it adds value, then sorts mail into Important, Gray, Need Review or Noise.</p>
+    </div>
+    <div class="figs" aria-label="Key measured figures">
+      <div><b>77.3%</b><span>precision, Important bucket</span></div>
+      <div><b>65.4%</b><span>recall, Important bucket</span></div>
+      <div><b>0</b><span>important emails sent to Noise</span></div>
+      <div><b>2 of 7</b><span>stages call an LLM</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="flow">
+  <div class="wrap">
+    <h2 id="flow">Cheap signals first, the language model only where it pays</h2>
+    <div class="fig" id="route" role="img" aria-label="Pipeline stages: E0 ingest from Gmail, E1 triage with cheap signals, E2 skim by LLM on a summary, E3 deep read by LLM only when an obligation is suspected, E4 bucket with an asymmetric safety rule, E5 write results, E6 human correction, reused as examples for the LLM stages. Output buckets: Important, Gray, Need Review, Noise."><svg id="rs"></svg></div>
+    <div class="legend"><span><i style="background:var(--ai)"></i>LLM call</span><span><i style="background:var(--amb)"></i>Human correction</span><span><i style="background:var(--bg);border:2px solid var(--ink)"></i>Rules, no LLM cost</span></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" aria-labelledby="why">
+  <div class="wrap cols">
+    <div class="panel"><h3 id="why">Problem</h3><p>Spam filters handle junk and Gmail tabs handle promotions, but bills, school notices, account alerts and renewal reminders from legitimate senders land in the same pile. Whether they matter depends on the person, so generic rules miss them.</p></div>
+    <div class="panel"><h3>Approach</h3><p>Fetch real Gmail through OAuth, score each message with low-cost signals, let an LLM skim a summary, and read the full text and attachments only when it looks like an obligation: a due date, an amount, a deadline.</p></div>
+    <div class="panel"><h3>Status</h3><p>Flask web app with real Gmail OAuth, containerised and deployed on a Google Cloud VM for the course demo. Now being integrated into <a href="lifeos.html" style="color:inherit">LifeOS</a> as its email module.</p></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--zone)" aria-labelledby="res">
+  <div class="wrap two">
+    <div>
+      <h2 id="res">Measured on real mail: safe first, accurate second</h2>
+      <div class="spec">
+        <div><b>45</b><span>real emails, hand-labelled</span></div>
+        <div><b>17 / 22</b><span>flagged Important were right</span></div>
+        <div><b>17 / 26</b><span>true Important were found</span></div>
+        <div><b>5</b><span>false Important alerts</span></div>
+      </div>
+      <p style="margin:0">The design accepts lower recall to guarantee the one failure that hurts most never happens: an important bill silently filed as noise. Every miss goes to Gray or Need Review instead, where the person still sees it.</p>
+      <p class="note">Pipeline on Groq-hosted GPT-OSS models, measured 15 Sep 2026. The sample is small; a larger random-sample evaluation is planned.</p>
+    </div>
+    <div>
+      <h2>The safety rule</h2>
+      <p style="margin:0">Mistakes are not equal, so the bucketing stage applies an asymmetric rule without calling the model again:</p>
+      <div class="rule">Confirmed obligation with cited due date or amount → Important.<br>Low confidence or conflicting evidence → Need Review.<br>Never downgrade a possible obligation to Noise.</div>
+      <ul>
+        <li><b>Cite before extract.</b> The deep-read stage must quote the sentence before it fills a due date or amount, which cuts invented values.</li>
+        <li><b>Conflicts are flagged, not resolved.</b> When the email body and its attachment disagree on a number, the case goes to review.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="stack">
+  <div class="wrap two">
+    <div>
+      <h2 id="stack">Stack</h2>
+      <div class="tags"><span>Python</span><span>Flask</span><span>Gmail API + OAuth 2.0</span><span>Groq (GPT-OSS 20B / 120B)</span><span>LexRank summarisation</span><span>pypdf</span><span>SQLite</span><span>Docker</span><span>Google Compute Engine</span><span>pytest</span></div>
+      <h3 style="margin-top:22px">Team and my role</h3>
+      <p style="margin:0">Team project for two George Brown courses: Full Stack Data Science Systems, and Presenting Data Science-driven Solutions (business case and pitch). I designed the pipeline architecture, built the full-featured web app and its cloud deployment, ran the evaluation, and continue the product beyond the course.</p>
+      <div class="spec" style="margin-top:16px">
+        <div><b>7</b><span>pipeline stages, specified</span></div>
+        <div><b>160</b><span>test functions</span></div>
+        <div><b>49</b><span>commits, Aug to Sep 2026</span></div>
+      </div>
+    </div>
+    <div class="conf">
+      <h3>What is not shown</h3>
+      <p style="margin:0">Personal mailbox data and source code are not published. The personal-context signals used in early triage are the product's core advantage, so they are described here only at a high level. A live demo can be arranged on request.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Andy Phan, Applied AI Engineer. Case study prepared December 2026.</div></footer>
+
+<script>
+{
+const st=[["E0 Ingest",""],["E1 Triage",""],["E2 Skim",'a'],["E3 Deep read",'a'],["E4 Bucket",""],["E5 Write",""],["E6 Correction",'h']];
+const sub=["Gmail OAuth","cheap signals","LLM on summary","only if obligation","safety rule","results","person fixes"];
+const outs=["Important","Gray","Need Review","Noise"];
+const s=document.getElementById('rs');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const v=W<720;let o='';
+  const fill=p=>p[1]=="a"?"var(--ai)":p[1]=="h"?"var(--amb)":"var(--bg)";
+  if(!v){
+    const y=H*0.46,x0=60,x1=W-170,dx=(x1-x0)/(st.length-1);
+    o+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="var(--ink)" stroke-width="3"/>`;
+    st.forEach((p,i)=>{
+      const x=x0+i*dx,up=i%2==0;
+      o+=`<circle cx="${x}" cy="${y}" r="14" fill="${fill(p)}" stroke="var(--ink)" stroke-width="3"/>`;
+      o+=`<text x="${x}" y="${up?y-45:y+40}" text-anchor="middle" fill="var(--ink)" style="font-weight:600">${p[0]}</text>`;
+      o+=`<text x="${x}" y="${up?y-27:y+58}" text-anchor="middle" fill="var(--mute)" style="font-size:13px">${sub[i]}</text>`;
+    });
+    const bx=x0+4*dx;
+    outs.forEach((t,i)=>{const yy=y+(i-1.5)*46;o+=`<path d="M${bx+14} ${y} C ${bx+dx*.6} ${y}, ${x1+40} ${yy}, ${x1+60} ${yy}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity=".35"/><text x="${x1+66}" y="${yy+5}" fill="var(--ink)">${t}</text>`});
+    const cx=x0+6*dx;
+    o+=`<path d="M${cx} ${y+70} C ${cx} ${H-14}, ${x0+2*dx} ${H-14}, ${x0+2*dx} ${y+18}" fill="none" stroke="var(--amb)" stroke-width="2" stroke-dasharray="5 5"/>`;
+    o+=`<text x="${(cx+x0+2*dx)/2}" y="${H-22}" text-anchor="middle" fill="var(--amb)" style="font-size:13px;font-weight:600">corrections become examples for the LLM stages</text>`;
+  }else{
+    const x=30,t=24,dy=(H-110)/(st.length-1);
+    o+=`<line x1="${x}" y1="${t}" x2="${x}" y2="${t+(st.length-1)*dy}" stroke="var(--ink)" stroke-width="3"/>`;
+    st.forEach((p,i)=>{const y=t+i*dy;o+=`<circle cx="${x}" cy="${y}" r="11" fill="${fill(p)}" stroke="var(--ink)" stroke-width="3"/><text x="${x+22}" y="${y+5}" fill="var(--ink)" style="font-weight:600">${p[0]}</text><text x="${x+138}" y="${y+5}" fill="var(--mute)" style="font-size:13px">${sub[i]}</text>`});
+    o+=`<text x="${x-16}" y="${t+(st.length-1)*dy+44}" fill="var(--ink)">Important · Gray · Need Review · Noise</text>`;
+  }
+  s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+const fig=document.getElementById('route');
+const fit=()=>{fig.style.minHeight=window.innerWidth<720?'440px':'340px'};fit();addEventListener('resize',fit);
+}
+</script>
+</body>
+</html>
