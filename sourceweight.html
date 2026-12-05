@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SourceWeight Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a recruiter-facing case study on evidence scoring with a mandatory human gate
+   IDEA an engineering datasheet: title strip, one pipeline diagram, score anatomy
+   PICTURE sources flow into cases, two separately visible scores, and an editor's approve / caution / reject gate
+   COLOUR white ground, cobalt title strip, black ink, pale cobalt zones, green for model steps, amber for the human gate
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT strip with title + 4 figures; full-width pipeline; score anatomy beside principles; two-column panels, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mute:light-dark(#4a5065,#a3aac0);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dbef,#262e4a);--co:#1240e0;--co2:light-dark(#1240e0,#7d97ff);--amb:light-dark(#b45f00,#ffb347);--ai:light-dark(#0a7d5a,#4fd1a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--co);color:#fff}
+.strip .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.strip h1{font-size:clamp(32px,4.4vw,50px);text-wrap:balance}
+.strip p{margin:12px 0 0;max-width:60ch;color:#dfe6ff}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.25)}
+.figs div{background:var(--co);padding:14px 16px}
+.figs b{display:block;font:600 clamp(26px,3vw,34px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.figs span{font-size:13px;color:#dfe6ff}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.fig{position:relative;min-height:330px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:500 14px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:8px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.panel{background:var(--zone);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.panel p{margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:4px 0 14px}
+.spec div{background:var(--bg);padding:12px 14px}
+.spec b{display:block;font:600 26px/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.spec span{font-size:13px;color:var(--mute)}
+.score{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:14px 16px;margin-bottom:12px}
+.score h3{font-size:17px;margin-bottom:10px}
+.parts{display:flex;flex-wrap:wrap;gap:6px}
+.parts span{font-size:14px;border-radius:4px;padding:4px 10px;background:var(--zone);border:1px solid var(--line);white-space:nowrap}
+.gate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.gate div{border-radius:6px;padding:10px;text-align:center;font-weight:600;border:2px solid var(--amb)}
+ul{margin:8px 0 0;padding-left:20px}
+li{margin:5px 0}
+.conf{border-left:4px solid var(--amb);padding:14px 18px;background:var(--zone)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tags span{border:1px solid var(--line);border-radius:4px;padding:3px 9px;font-size:14px;white-space:nowrap}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:900px){.strip .wrap,.two{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="band strip">
+  <div class="wrap">
+    <div>
+      <h1>SourceWeight: scoring Vietnamese-language news by the evidence behind it</h1>
+      <p>A pipeline that collects public reports from news sites, video and social media, groups them into cases, and scores each case on what it rests on: who reported it, what evidence exists, how fresh it is. Nothing is published until an editor approves it.</p>
+    </div>
+    <div class="figs" aria-label="Key figures">
+      <div><b>11</b><span>pipeline layers, 3 control points</span></div>
+      <div><b>1</b><span>layer allowed to call an LLM</span></div>
+      <div><b>588</b><span>test functions</span></div>
+      <div><b>114</b><span>commits</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="flow">
+  <div class="wrap">
+    <h2 id="flow">Collect widely, score transparently, publish only by human decision</h2>
+    <div class="fig" id="route" role="img" aria-label="Pipeline: pollers for news sites, video transcripts and social posts; full-text extraction with two extractors cross-checked; cases clustered and registered in a ledger; discovery score computed by rules; claims extracted and summarised; editor gate approve, caution or reject; output and audit log."><svg id="rs"></svg></div>
+    <div class="legend"><span><i style="background:var(--ai)"></i>Model step</span><span><i style="background:var(--amb)"></i>Editor decision</span><span><i style="background:var(--bg);border:2px solid var(--ink)"></i>Rules, no LLM</span></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" aria-labelledby="why">
+  <div class="wrap cols">
+    <div class="panel"><h3 id="why">Problem</h3><p>When official records are scarce, reports circulate with very different levels of support. A reader, or an editor, needs to see quickly which claims rest on documents and named sources and which rest on a single post.</p></div>
+    <div class="panel"><h3>Approach</h3><p>Do not promise "verified". Score what is actually attributable, show every part of the score separately, and leave the judgement to a person. The language model summarises; it never decides.</p></div>
+    <div class="panel"><h3>Status</h3><p>Working pipeline with source pollers, a case ledger, scoring, summarisation and a Next.js review dashboard. In active development since August 2026.</p></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--zone)" aria-labelledby="scores">
+  <div class="wrap two">
+    <div>
+      <h2 id="scores">Two scores, never blended into one opaque number</h2>
+      <div class="score"><h3>Discovery Score, 0–100: is this worth looking at?</h3><div class="parts"><span>Topic</span><span>Attention</span><span>Severity</span><span>Freshness</span></div></div>
+      <div class="score"><h3>Evidence Score, 0–100: what does it rest on? <small style="font-weight:500;color:var(--mute)">(specified, in development)</small></h3><div class="parts"><span>Independent sources, not repeats</span><span>Media checks clean</span><span>Claims consistent</span></div></div>
+      <p class="note">The Discovery Score is built and rule-based with no LLM; each sub-score stays visible so the editor can see why a case ranked high. The Evidence Score is designed and specified; it is the next stage being built.</p>
+    </div>
+    <div>
+      <h2>The editor gate</h2>
+      <p style="margin:0">Every case stops at a human checkpoint. The system prepares the evidence packet and a summary; the editor decides.</p>
+      <div class="gate"><div>Approve</div><div>Publish with caution</div><div>Reject</div></div>
+      <ul>
+        <li>AI never substitutes for this decision, whatever the score.</li>
+        <li>Wording avoids "verified" or "proven": the output states what evidence exists and what is missing.</li>
+        <li>Every decision and failure is logged; failures escalate to a person instead of retrying silently.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="eng">
+  <div class="wrap two">
+    <div>
+      <h2 id="eng">Engineering</h2>
+      <div class="spec">
+        <div><b>3</b><span>source pollers</span></div>
+        <div><b>2</b><span>text extractors cross-checked</span></div>
+        <div><b>59</b><span>test files</span></div>
+      </div>
+      <ul>
+        <li>Pollers for news feeds, video transcripts and social posts, with a lock to stop overlapping runs and a source registry.</li>
+        <li>Article text extracted twice (trafilatura and readability) and compared, so a broken page is caught instead of scored.</li>
+        <li>Claims pulled out with LexRank; Vietnamese abstractive summaries with a ViT5 model run locally.</li>
+        <li>Requirements traced to code and tests with @req / @verifies tags under an ISO/IEC 42001-style management system.</li>
+      </ul>
+    </div>
+    <div>
+      <h2 id="stack">Stack</h2>
+      <div class="tags"><span>Python</span><span>trafilatura</span><span>readability-lxml</span><span>YouTube transcripts</span><span>LexRank (sumy)</span><span>ViT5 (transformers, PyTorch)</span><span>underthesea</span><span>sentence-transformers</span><span>Llama 3.3 via Groq</span><span>Next.js</span><span>pytest</span></div>
+      <h3 style="margin-top:22px">My role</h3>
+      <p style="margin:0">Sole developer: requirements, scoring design, pipeline, models, dashboard and tests. AI coding assistants were used under human review and test gates.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="conf">
+      <h3>What is not shown</h3>
+      <p style="margin:0">Case content, sources and source code are not published. Details are limited to method and architecture.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Andy Phan, Applied AI Engineer. Case study prepared December 2026.</div></footer>
+
+<script>
+{
+const st=[["Collect",""],["Extract text",""],["Group into cases",""],["Score",""],["Claims + summary",'a'],["Editor gate",'h'],["Output + log",""]];
+const sub=["news, video, social","2 extractors compared","case ledger","discovery score","LexRank, ViT5, LLM","approve / caution / reject","audit trail"];
+const s=document.getElementById('rs');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const v=W<720;let o='';
+  const fill=p=>p[1]=="a"?"var(--ai)":p[1]=="h"?"var(--amb)":"var(--bg)";
+  if(!v){
+    const y=H*0.5,x0=70,x1=W-70,dx=(x1-x0)/(st.length-1);
+    o+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="var(--ink)" stroke-width="3"/>`;
+    st.forEach((p,i)=>{
+      const x=x0+i*dx,up=i%2==0;
+      o+=`<circle cx="${x}" cy="${y}" r="14" fill="${fill(p)}" stroke="var(--ink)" stroke-width="3"/>`;
+      o+=`<text x="${x}" y="${up?y-45:y+40}" text-anchor="middle" fill="var(--ink)" style="font-weight:600">${p[0]}</text>`;
+      o+=`<text x="${x}" y="${up?y-27:y+58}" text-anchor="middle" fill="var(--mute)" style="font-size:13px">${sub[i]}</text>`;
+    });
+  }else{
+    const x=30,t=24,dy=(H-50)/(st.length-1);
+    o+=`<line x1="${x}" y1="${t}" x2="${x}" y2="${t+(st.length-1)*dy}" stroke="var(--ink)" stroke-width="3"/>`;
+    st.forEach((p,i)=>{const y=t+i*dy;o+=`<circle cx="${x}" cy="${y}" r="11" fill="${fill(p)}" stroke="var(--ink)" stroke-width="3"/><text x="${x+22}" y="${y-2}" fill="var(--ink)" style="font-weight:600">${p[0]}</text><text x="${x+22}" y="${y+15}" fill="var(--mute)" style="font-size:13px">${sub[i]}</text>`});
+  }
+  s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+const fig=document.getElementById('route');
+const fit=()=>{fig.style.minHeight=window.innerWidth<720?'420px':'300px'};fit();addEventListener('resize',fit);
+}
+</script>
+</body>
+</html>
